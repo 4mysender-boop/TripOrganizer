@@ -1,7 +1,7 @@
 import { esc, num, money, ui } from '../util.js';
 
 export default {
-  id: 'cars', title: 'Авто', coll: 'cars', item: 'авто',
+  id: 'cars', icon: 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2', title: 'Авто', coll: 'cars', item: 'авто',
   fields: [
     { k: 'name', l: 'Авто', req: 1 }, { k: 'plate', l: 'Номер' },
     { k: 'driver', l: 'Водій', t: 'person' },

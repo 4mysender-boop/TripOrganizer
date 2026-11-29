@@ -1,0 +1,405 @@
+<title>Культпрограмма для корпоратива</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: шапка-задание менеджера сверху, ниже две колонки — каталог вариантов и «билет» собранной программы */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#17203a; --muted:#5d6880; --line:#dbe0ea;
+  --accent:#2747b8; --accent-soft:#e6ebfb; --gold:#e2a908; --gold-soft:#fdf3d4;
+  --ok:#1d7a4c; --warn:#b4570c; --bad:#b3261e;
+  --display:"Unbounded","Manrope",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1424; --surface:#182036; --fg:#e7ebf5; --muted:#9aa5c0; --line:#2a3452;
+  --accent:#8aa2ff; --accent-soft:#232f57; --gold:#f2c23c; --gold-soft:#3a3218;
+  --ok:#5fd09a; --warn:#f0a35c; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1424; --surface:#182036; --fg:#e7ebf5; --muted:#9aa5c0; --line:#2a3452;
+  --accent:#8aa2ff; --accent-soft:#232f57; --gold:#f2c23c; --gold-soft:#3a3218;
+  --ok:#5fd09a; --warn:#f0a35c; --bad:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(22px,3.4vw,32px);font-weight:700}
+h2{font-size:17px;font-weight:500}
+.lead{color:var(--muted);max-width:65ch;margin:6px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:999px;font:600 14px var(--body);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.brief{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.brief .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input,select{font:500 15px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 12px;font:600 13px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.count{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.card.off{opacity:.55}
+.cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.card h3{font-family:var(--body);font-size:15px;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.meta b{font-weight:700}
+.why{font-size:12.5px;color:var(--warn)}
+.card button{margin-top:auto;align-self:flex-start;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:6px 12px;font:700 13px var(--body);cursor:pointer}
+.card.on button{background:var(--accent);color:var(--surface)}
+.ticket{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ticket .top{background:var(--gold-soft);padding:14px 16px;border-bottom:2px dashed var(--line)}
+.ticket .top small{display:block;color:var(--muted);font-size:12px}
+.ticket .body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.day{display:flex;flex-direction:column;gap:6px}
+.day h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.slot{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:13.5px;font-variant-numeric:tabular-nums}
+.slot time{font-weight:700;color:var(--accent)}
+.slot button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.empty{color:var(--muted);font-size:13.5px}
+.blank{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.blank+.blank{margin-top:10px}
+.blank header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.blank header h4{margin:0;font-family:var(--display);font-size:14px;font-weight:500}
+.blank header span{font-size:12px;color:var(--muted)}
+.blank footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;border-top:1px dashed var(--line);padding-top:6px}
+.slot small{display:block;color:var(--muted);font-size:12px}
+.mv{display:flex;gap:2px}
+.btn.sm{padding:4px 10px;font-size:12px}
+.totals{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px}
+.totals .big{font-family:var(--display);font-size:18px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{color:var(--ok);border:1px solid var(--ok)}.pill.warn{color:var(--warn);border:1px solid var(--warn)}.pill.bad{color:var(--bad);border:1px solid var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:8px;padding:8px 14px;font:700 13px var(--body);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.note{font-size:12px;color:var(--muted)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.doc p,.doc li{max-width:72ch}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td code{font-size:12.5px;background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:4px}
+ol.flow{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+ol.flow b{color:var(--accent)}
+.findrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.findrow .note{flex:1 1 260px;min-width:0}
+.btn.big{padding:10px 22px;font-size:15px}
+.btn:disabled{opacity:.6;cursor:progress}
+.tag.ai{color:var(--accent)}
+.addown{margin-top:14px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+.addown summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.ownform{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;margin-top:8px}
+.ownform .wide{grid-column:1/-1}
+.emptybox{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tag{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Культпрограмма для корпоратива</h1>
+    <p class="lead">Прототип: менеджер задаёт город, группу, бюджет и интересы, система предлагает подходящие музеи, экскурсии, лекции и спектакли, а из выбранного собирается программа по дням с итоговой стоимостью. Все цены и время в каталоге примерные, для демонстрации.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-app" aria-selected="true" data-view="app">Подбор программы</button>
+    <button class="tab" role="tab" id="t-model" aria-selected="false" data-view="model">Модель данных</button>
+    <button class="tab" role="tab" id="t-flow" aria-selected="false" data-view="flow">Сценарий менеджера</button>
+  </nav>
+
+  <section id="v-app">
+    <div class="brief">
+      <label class="f">Страна<input id="country" list="dl-country" placeholder="Например, Украина"></label>
+      <label class="f">Область / регион<input id="region" list="dl-region" placeholder="Например, Львовская обл."></label>
+      <label class="f">Город<input id="city" list="dl-city" placeholder="Начните вводить"></label>
+      <datalist id="dl-country"></datalist><datalist id="dl-region"></datalist><datalist id="dl-city"></datalist>
+      <label class="f">Дата начала<input id="start" type="date" value="2027-03-12"></label>
+      <label class="f">Дней<select id="days"><option>1</option><option selected>2</option><option>3</option></select></label>
+      <label class="f">Человек в группе<input id="people" type="number" min="1" max="300" value="25"></label>
+      <label class="f">Бюджет на человека, грн<input id="budget" type="number" min="0" step="100" value="1500"></label>
+      <label class="f">Часов на культуру в день<input id="hours" type="number" min="1" max="12" value="5"></label>
+      <label class="f">Язык<select id="lang"><option value="any">Любой</option><option value="uk">Украинский</option><option value="en">Английский</option></select></label>
+      <div class="full">
+        <label class="f" style="margin-bottom:6px">Интересы группы</label>
+        <div class="chips" id="cats"></div>
+      </div>
+      <div class="full findrow">
+        <button class="btn big" id="find" type="button">Найти варианты</button>
+        <button class="btn ghost" id="stop" type="button" hidden>Остановить</button>
+        <span class="note" id="findNote" role="status">Показываем варианты из каталога. Кнопка «Найти» дополнительно попросит Claude подобрать реальные места для любого города.</span>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:20px">
+      <div style="min-width:0">
+        <div class="listhead"><h2>Предложенные варианты</h2><span class="count" id="count"></span></div>
+        <div class="cards" id="cards"></div>
+        <details class="addown" id="addown">
+          <summary>Добавить свой вариант</summary>
+          <p class="note">Если нужного места нет в каталоге, впишите его сами. Вариант привяжется к указанному городу.</p>
+          <form id="ownForm" class="ownform">
+            <label class="f wide">Название<input id="o-name" required placeholder="Например, Музей пивоварения"></label>
+            <label class="f">Категория<select id="o-cat"></select></label>
+            <label class="f">Длительность, ч<input id="o-dur" type="number" min="0.5" step="0.5" value="2"></label>
+            <label class="f">Цена на человека, грн<input id="o-price" type="number" min="0" step="10" value="200"></label>
+            <label class="f">Цена за группу, грн<input id="o-group" type="number" min="0" step="100" value="0"></label>
+            <label class="f">Макс. группа<input id="o-max" type="number" min="1" value="40"></label>
+            <button class="btn" type="submit">Добавить в подборку</button>
+          </form>
+        </details>
+      </div>
+      <aside class="ticket" aria-label="Собранная программа">
+        <div class="top"><h2 id="tTitle">Программа</h2><small id="tSub"></small></div>
+        <div class="body">
+          <div id="plan"></div>
+          <div class="totals" id="totals"></div>
+          <div class="actions">
+            <button class="btn" id="auto">Собрать автоматически</button>
+            <button class="btn ghost" id="copy">Скопировать текст</button>
+            <button class="btn ghost" id="clear">Очистить</button>
+          </div>
+          <span class="note" id="copyNote" role="status"></span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-model" hidden>
+    <div class="doc">
+      <h2>Модель данных (черновик)</h2>
+      <p>Каталог хранит места и активности, а заявка менеджера и собранная программа лежат отдельно. Так одну и ту же активность можно включать в сколько угодно программ, а цены и расписание обновлять в одном месте.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Сущность</th><th>Ключевые поля</th><th>Связи</th></tr></thead>
+        <tbody>
+          <tr><td><b>Локация</b><br><code>location</code></td><td>страна, область, город (менеджер может вписать любой), координаты, часовой пояс</td><td>1 → много площадок</td></tr>
+          <tr><td><b>Площадка</b><br><code>venue</code></td><td>название, адрес, вместимость группы, доступность (пандус, лифт), контакты</td><td>принадлежит локации, 1 → много активностей</td></tr>
+          <tr><td><b>Категория</b><br><code>category</code></td><td>музей, выставка, экскурсия, лекция, театр, мастер-класс (питание ведёт отдельный блок)</td><td>много ↔ много с активностями</td></tr>
+          <tr><td><b>Активность</b><br><code>activity</code></td><td>название, описание, длительность, цена на человека, цена за группу (гид), мин./макс. группа, языки, тема (история, искусство, архитектура…)</td><td>площадка, категории, слоты расписания</td></tr>
+          <tr><td><b>Слот</b><br><code>schedule_slot</code></td><td>дата или день недели, время начала, свободные места</td><td>принадлежит активности</td></tr>
+          <tr><td><b>Заявка</b><br><code>request</code></td><td>клиент, город, даты, размер группы, бюджет, интересы, язык, ограничения</td><td>создаёт менеджер, 1 → несколько вариантов программы</td></tr>
+          <tr><td><b>Программа</b><br><code>program</code></td><td>статус (черновик, отправлена клиенту, согласована), итог стоимости, итог времени</td><td>принадлежит заявке, 1 → много пунктов</td></tr>
+          <tr><td><b>Пункт программы</b><br><code>program_item</code></td><td>день, время, цена на момент выбора, комментарий</td><td>программа + активность (+ слот)</td></tr>
+          <tr><td><b>Пользователь</b><br><code>user</code></td><td>имя, роль (менеджер, администратор каталога, клиент на просмотр)</td><td>автор заявок и программ</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Цену в пункте программы стоит сохранять отдельно: если музей поднимет цены, уже согласованная смета не изменится.</p>
+    </div>
+  </section>
+
+  <section id="v-flow" hidden>
+    <div class="doc">
+      <h2>Сценарий работы менеджера</h2>
+      <ol class="flow">
+        <li><b>Создаёт заявку.</b> Страну, регион и город (из подсказок или вписывает свои), даты, число людей, бюджет на человека, интересы группы, язык, особые условия (дети, доступность).</li>
+        <li><b>Получает подборку.</b> Система показывает подходящие активности и объясняет, почему что-то не подходит: дорого, группа велика, нет нужного языка.</li>
+        <li><b>Собирает программу.</b> Отмечает варианты или жмёт «Собрать автоматически», затем раскладывает по дням и проверяет итог по деньгам и времени.</li>
+        <li><b>Сохраняет 2–3 варианта</b> (эконом, оптимум, премиум) и отправляет клиенту ссылку на просмотр.</li>
+        <li><b>Согласовывает и бронирует.</b> После выбора клиента статус меняется на «согласована», менеджер подтверждает бронь на площадках.</li>
+        <li><b>После мероприятия</b> отмечает отзывы по площадкам, чтобы в следующий раз система ранжировала лучшие выше.</li>
+      </ol>
+      <h2>Сайт или приложение</h2>
+      <p>Для старта лучше веб-сайт (веб-приложение, которое открывается в браузере и нормально работает с телефона). Менеджеры собирают сметы за компьютером, клиенту удобно открыть программу по ссылке без установки, а обновлять одну версию проще и дешевле, чем два мобильных приложения. Мобильное приложение имеет смысл позже, если понадобится что-то для участников прямо во время поездки: расписание, уведомления, офлайн-карта.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+// Питание и банкеты ведёт отдельный блок, поэтому категории «Гастрономия» здесь нет
+const CATS={museum:"Музеи",tour:"Экскурсии",exhibit:"Выставки",lecture:"Лекции",theatre:"Театр и музыка",craft:"Мастер-классы"};
+const LOC={
+ kyiv:{country:"Украина",region:"Киевская обл.",city:"Киев",alias:["киев","київ","kyiv","kiev"]},
+ lviv:{country:"Украина",region:"Львовская обл.",city:"Львов",alias:["львов","львів","lviv","lvov"]},
+ odesa:{country:"Украина",region:"Одесская обл.",city:"Одесса",alias:["одесса","одеса","odesa","odessa"]},
+ chernihiv:{country:"Украина",region:"Черниговская обл.",city:"Чернигов",alias:["чернигов","чернігів","chernihiv"]}
+};
+// price: грн на человека; group: грн за группу (гид, аренда); dur: часы
+const A=[
+ {id:1,city:"kyiv",cat:"museum",name:"Национальный музей истории Украины",d:"Обзорная экспозиция от Трипольской культуры до XX века.",dur:2,price:150,group:1200,max:30,lang:["uk","en"]},
+ {id:2,city:"kyiv",cat:"tour",name:"Софийский собор и Верхний город",d:"Мозаики XI века, Золотые ворота, Андреевский спуск.",dur:3,price:200,group:2500,max:35,lang:["uk","en"]},
+ {id:3,city:"kyiv",cat:"museum",name:"Киево-Печерская лавра: Ближние пещеры",d:"Монастырский комплекс, музей исторических драгоценностей.",dur:3,price:250,group:1800,max:25,lang:["uk","en"]},
+ {id:4,city:"kyiv",cat:"lecture",name:"Лекция «Киевская Русь без мифов»",d:"Историк в формате вопросов и ответов, 60 минут плюс обсуждение.",dur:1.5,price:0,group:6000,max:120,lang:["uk"]},
+ {id:5,city:"kyiv",cat:"exhibit",name:"PinchukArtCentre: текущая выставка",d:"Современное украинское и мировое искусство, кураторская экскурсия.",dur:1.5,price:0,group:1500,max:25,lang:["uk","en"]},
+ {id:6,city:"kyiv",cat:"theatre",name:"Национальная опера: вечерний спектакль",d:"Балет или опера по афише, места в партере.",dur:3,price:900,group:0,max:200,lang:["uk","en"]},
+ {id:7,city:"kyiv",cat:"craft",name:"Мастер-класс петриковской росписи",d:"Каждый уносит свою роспись на доске.",dur:2,price:550,group:0,max:30,lang:["uk"]},
+ {id:9,city:"lviv",cat:"tour",name:"Площадь Рынок и Старый город",d:"Ратуша, Латинский и Армянский соборы, дворики.",dur:2.5,price:0,group:2200,max:35,lang:["uk","en"]},
+ {id:10,city:"lviv",cat:"museum",name:"Музей-заповедник «Лычаковское кладбище»",d:"Скульптура XIX века и судьбы известных львовян.",dur:2,price:100,group:1400,max:30,lang:["uk","en"]},
+ {id:11,city:"lviv",cat:"theatre",name:"Львовская опера: спектакль",d:"Здание 1900 года, экскурсия по театру перед началом.",dur:3,price:700,group:0,max:150,lang:["uk"]},
+ {id:12,city:"lviv",cat:"craft",name:"Мастерская шоколада и кофе",d:"Готовим конфеты, дегустация, история кофеен Львова.",dur:1.5,price:450,group:0,max:40,lang:["uk","en"]},
+ {id:13,city:"lviv",cat:"lecture",name:"Лекция «Львов многонациональный»",d:"Поляки, евреи, армяне и украинцы в истории города.",dur:1.5,price:0,group:5000,max:100,lang:["uk"]},
+ {id:14,city:"lviv",cat:"exhibit",name:"Национальная галерея: Потоцкий дворец",d:"Европейская живопись в интерьерах XIX века.",dur:1.5,price:120,group:900,max:25,lang:["uk","en"]},
+ {id:15,city:"lviv",cat:"tour",name:"Шевченковский гай (скансен)",d:"Деревянные церкви и хаты разных регионов Карпат.",dur:2.5,price:100,group:1600,max:40,lang:["uk"]},
+ {id:16,city:"odesa",cat:"tour",name:"Потёмкинская лестница и Приморский бульвар",d:"Архитектура XIX века, порт, Воронцовский дворец.",dur:2.5,price:0,group:2000,max:40,lang:["uk","en"]},
+ {id:17,city:"odesa",cat:"theatre",name:"Одесский оперный театр",d:"Спектакль или короткая экскурсия по залу.",dur:3,price:800,group:0,max:150,lang:["uk","en"]},
+ {id:18,city:"odesa",cat:"museum",name:"Музей западного и восточного искусства",d:"Коллекция в особняке Абазы.",dur:1.5,price:120,group:900,max:25,lang:["uk"]},
+ {id:20,city:"odesa",cat:"lecture",name:"Лекция «Одесса: город-порт и его люди»",d:"Как торговля сформировала характер города.",dur:1.5,price:0,group:4500,max:100,lang:["uk"]},
+ {id:21,city:"chernihiv",cat:"tour",name:"Вал и Спасо-Преображенский собор",d:"Один из старейших храмов Восточной Европы, XI век.",dur:2.5,price:50,group:1500,max:40,lang:["uk"]},
+ {id:22,city:"chernihiv",cat:"museum",name:"Исторический музей им. Тарновского",d:"Казацкие древности, иконы, оружие.",dur:1.5,price:80,group:700,max:30,lang:["uk"]},
+ {id:23,city:"chernihiv",cat:"craft",name:"Мастер-класс гончарства",d:"Работа на круге, обжиг и доставка изделий позже.",dur:2,price:400,group:0,max:20,lang:["uk"]},
+ {id:24,city:"chernihiv",cat:"lecture",name:"Лекция «Чернигов: княжеская столица»",d:"Археология и легенды древнего Чернигова.",dur:1.5,price:0,group:3500,max:80,lang:["uk"]}
+];
+const $=s=>document.querySelector(s);
+const norm=s=>(s||"").trim().toLowerCase().replace(/ё/g,"е").replace(/^(г\.|м\.)\s*/,"");
+const st={country:"Украина",region:"Киевская обл.",city:"Киев",cats:new Set(["museum","tour","lecture"]),sel:[],custom:[],pin:{},ai:[]};
+try{const s=JSON.parse(localStorage.getItem("kp-state2")||"null");if(s){Object.assign(st,{country:s.country??st.country,region:s.region??st.region,city:s.city??st.city,sel:s.sel||[],custom:s.custom||[],pin:s.pin||{},ai:s.ai||[]});st.cats=new Set((s.cats||[...st.cats]).filter(c=>CATS[c]))}}catch(e){}
+const save=()=>{try{localStorage.setItem("kp-state2",JSON.stringify({country:st.country,region:st.region,city:st.city,cats:[...st.cats],sel:st.sel,custom:st.custom,pin:st.pin,ai:st.ai}))}catch(e){}};
+const fmt=n=>Math.round(n).toLocaleString("ru-RU")+" грн";
+const hrs=h=>(h%1?h.toFixed(1).replace(".",","):h)+" ч";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const locKey=()=>{const c=norm(st.city);return Object.keys(LOC).find(k=>LOC[k].alias.includes(c))||null};
+const placeName=()=>st.city.trim()||"Город не указан";
+const all=()=>A.concat(st.custom,st.ai);
+const inPlace=a=>(a.custom||a.ai)?a.place===norm(st.city):a.city===locKey();
+const placeActs=()=>all().filter(inPlace);
+
+["country","region","city"].forEach(f=>{const vals=[...new Set(Object.values(LOC).map(l=>l[f]))];$("#dl-"+f).innerHTML=vals.map(v=>`<option value="${v}">`).join("")});
+$("#country").value=st.country;$("#region").value=st.region;$("#city").value=st.city;
+$("#o-cat").innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+function drawChips(){$("#cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" aria-pressed="${st.cats.has(k)}" data-c="${k}">${v}</button>`).join("")}
+drawChips();
+
+function brief(){return{people:Math.max(1,+$("#people").value||1),budget:+$("#budget").value||0,hours:Math.max(1,+$("#hours").value||1),days:+$("#days").value,lang:$("#lang").value}}
+const perHead=(a,p)=>a.price+a.group/p;
+function problems(a,b){const r=[];if(b.people>a.max)r.push(`группа больше ${a.max} чел.`);if(b.lang!=="any"&&!a.lang.includes(b.lang))r.push("нет нужного языка");if(perHead(a,b.people)>b.budget)r.push("дороже бюджета");return r}
+
+function render(){
+  const b=brief();
+  const here=placeActs();
+  const list=here.filter(a=>st.cats.size===0||st.cats.has(a.cat));
+  const fit=list.filter(a=>!problems(a,b).length).length;
+  $("#count").textContent=`${fit} подходят из ${list.length}`;
+  list.sort((x,y)=>problems(x,b).length-problems(y,b).length||perHead(x,b.people)-perHead(y,b.people));
+  let html=list.map(a=>{const pr=problems(a,b),on=st.sel.includes(a.id);
+    return `<article class="card ${on?"on":""} ${pr.length&&!on?"off":""}">
+      <span class="cat">${CATS[a.cat]}${a.custom?' · <span class="tag">свой вариант</span>':""}${a.ai?' · <span class="tag ai">подобрал Claude, цены проверить</span>':""}</span><h3>${esc(a.name)}</h3><p>${esc(a.d)}</p>
+      <div class="meta"><span><b>${hrs(a.dur)}</b></span><span><b>${fmt(perHead(a,b.people))}</b> / чел.</span><span>до ${a.max} чел.</span><span>${a.lang.map(l=>l==="uk"?"укр":"англ").join(", ")}</span></div>
+      ${pr.length?`<span class="why">Не подходит: ${pr.join(", ")}</span>`:""}
+      <button data-id="${a.id}">${on?"В программе ✓":"Добавить"}</button></article>`}).join("");
+  if(!st.city.trim())html=`<div class="emptybox"><b>Укажите город</b><span class="note">Можно выбрать из подсказок или вписать любой населённый пункт.</span></div>`;
+  else if(!here.length)html=`<div class="emptybox"><b>В каталоге пока нет вариантов для «${esc(placeName())}»</b><span class="note">Нажмите «Найти варианты», чтобы Claude подобрал реальные места, или добавьте их сами через форму «Добавить свой вариант» ниже. В рабочей версии такие варианты попадут на проверку администратору каталога и станут доступны другим менеджерам.</span></div>`;
+  else if(!list.length)html=`<p class="empty">Под выбранные интересы вариантов нет. Отметьте другие интересы.</p>`;
+  $("#cards").innerHTML=html;
+  if(st.city.trim()&&!here.length)$("#addown").open=true;
+  drawPlan(b);save();
+}
+
+function schedule(b){
+  const items=st.sel.map(id=>all().find(a=>a.id===id)).filter(a=>a&&inPlace(a));
+  const days=Array.from({length:b.days},()=>({used:0,items:[]}));const over=[];
+  // сначала пункты, которые менеджер сам поставил в конкретный день, затем остальные в первый свободный день
+  const free=[];
+  items.forEach(a=>{const p=st.pin[a.id];if(p!=null&&p<b.days){days[p].items.push(a);days[p].used+=a.dur+0.5}else free.push(a)});
+  free.forEach(a=>{const d=days.find(d=>d.used+a.dur<=b.hours);if(d){d.items.push(a);d.used+=a.dur+0.5}else over.push(a)});
+  return{items,days,over};
+}
+const hhmm=t=>`${String(Math.floor(t)).padStart(2,"0")}:${t%1?"30":"00"}`;
+function drawPlan(b){
+  const {items,days,over}=schedule(b);
+  const where=[st.city.trim(),st.region.trim(),st.country.trim()].filter(Boolean);
+  $("#tTitle").textContent=`${placeName()} · ${b.days} ${b.days===1?"день":"дня"}`;
+  $("#tSub").textContent=`${where.slice(1).join(", ")}${where.length>1?" · ":""}${b.people} чел. · бюджет ${fmt(b.budget)} на человека · до ${b.hours} ч в день`;
+  if(!items.length){$("#plan").innerHTML=`<p class="empty">Пока пусто. Добавьте варианты из списка или нажмите «Собрать автоматически».</p>`}
+  else{$("#plan").innerHTML=days.map((d,i)=>{let t=10;const h=d.items.reduce((x,a)=>x+a.dur,0),dp=d.items.reduce((x,a)=>x+perHead(a,b.people),0),long=d.items.length&&d.used-0.5>b.hours;
+    return `<section class="blank"><header><h4>День ${i+1}</h4><span>${dayDate(i)}</span></header>
+    ${d.items.length?d.items.map(a=>{const s=hhmm(t);t+=a.dur+0.5;return `<div class="slot"><time>${s}</time><span>${esc(a.name)}<small>${hrs(a.dur)} · ${fmt(perHead(a,b.people))}/чел.</small></span><span class="mv">${i>0?`<button aria-label="На день раньше" title="На день раньше" data-mv="${a.id}:${i-1}">‹</button>`:""}${i<b.days-1?`<button aria-label="На день позже" title="На день позже" data-mv="${a.id}:${i+1}">›</button>`:""}<button aria-label="Убрать" title="Убрать" data-rm="${a.id}">×</button></span></div>`}).join(""):`<span class="empty">Свободный день</span>`}
+    <footer><span>${hrs(h)} из ${b.hours} ч${long?' <span class="pill warn">перебор по времени</span>':""}<br>${fmt(dp)} / чел. · ${fmt(dp*b.people)} группа</span>${d.items.length?`<button class="btn ghost sm" data-copyday="${i}">Копировать день</button>`:""}</footer></section>`}).join("")+
+   (over.length?`<div class="day"><h4 style="color:var(--warn)">Не помещается по времени</h4>${over.map(a=>`<div class="slot"><time>—</time><span>${esc(a.name)}</span><button aria-label="Убрать" data-rm="${a.id}">×</button></div>`).join("")}</div>`:"")}
+  const ph=items.reduce((s,a)=>s+perHead(a,b.people),0),tot=ph*b.people,time=items.reduce((s,a)=>s+a.dur,0);
+  const r=ph/(b.budget||1);const pill=!items.length?"":r<=0.9?`<span class="pill ok">в бюджете</span>`:r<=1?`<span class="pill warn">на грани</span>`:`<span class="pill bad">превышение ${fmt(ph-b.budget)}</span>`;
+  $("#totals").innerHTML=`<span>Активностей</span><span>${items.length}</span><span>Время всего</span><span>${hrs(time)}</span><span>На человека</span><span>${fmt(ph)} ${pill}</span><span>Итого на группу</span><span class="big">${fmt(tot)}</span>`;
+}
+function auto(){
+  const b=brief();const pool=placeActs().filter(a=>(st.cats.size===0||st.cats.has(a.cat))&&!problems(a,b).length)
+    .sort((x,y)=>perHead(x,b.people)-perHead(y,b.people));
+  const sel=[],used=new Set();let cost=0,time=0;const cap=b.hours*b.days;
+  // сначала по одной активности каждой категории, потом остальное
+  for(const pass of [0,1])for(const a of pool){if(sel.includes(a.id))continue;if(pass===0&&used.has(a.cat))continue;
+    const c=perHead(a,b.people);if(cost+c<=b.budget&&time+a.dur+0.5<=cap){sel.push(a.id);used.add(a.cat);cost+=c;time+=a.dur+0.5}}
+  st.sel=sel;st.pin={};render();
+}
+const dayDate=i=>{const v=$("#start").value;if(!v)return"";const d=new Date(v+"T12:00");if(isNaN(d))return"";d.setDate(d.getDate()+i);return d.toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})};
+function dayText(i){const b=brief(),{days}=schedule(b),d=days[i];if(!d)return"";let t=10;
+  let s=`День ${i+1}${dayDate(i)?" ("+dayDate(i)+")":""}, ${placeName()}, ${b.people} чел.\n`;
+  d.items.forEach(a=>{s+=`  ${hhmm(t)}  ${a.name} (${hrs(a.dur)})\n`;t+=a.dur+0.5});
+  const dp=d.items.reduce((x,a)=>x+perHead(a,b.people),0);return s+`На человека: ${fmt(dp)}, на группу: ${fmt(dp*b.people)}\n`}
+function copyText(txt,ok){const n=$("#copyNote");try{navigator.clipboard.writeText(txt).then(()=>n.textContent=ok,()=>n.textContent="Не удалось скопировать: браузер запретил доступ к буферу.")}catch(err){n.textContent="Не удалось скопировать."}}
+function asText(){const b=brief(),{days,over}=schedule(b);
+  const where=[st.city.trim(),st.region.trim(),st.country.trim()].filter(Boolean).join(", ")||"место не указано";
+  let s=`Культурная программа: ${where}, ${b.days} дн., ${b.people} чел.\n`;
+  days.forEach((d,i)=>{s+=`\nДень ${i+1}${dayDate(i)?" ("+dayDate(i)+")":""}\n`;let t=10;d.items.forEach(a=>{s+=`  ${hhmm(t)}  ${a.name} (${hrs(a.dur)})\n`;t+=a.dur+0.5})});
+  if(over.length)s+=`\nНе помещается: ${over.map(a=>a.name).join("; ")}\n`;
+  const items=days.flatMap(d=>d.items).concat(over),ph=items.reduce((x,a)=>x+perHead(a,b.people),0);
+  return s+`\nНа человека: ${fmt(ph)}\nИтого на группу: ${fmt(ph*b.people)}\n(цены примерные; питание в программу не входит)`}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||t.closest("form"))return;
+  if(t.dataset.view){document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));["app","model","flow"].forEach(v=>$("#v-"+v).hidden=v!==t.dataset.view);return}
+  if(t.dataset.c){st.cats.has(t.dataset.c)?st.cats.delete(t.dataset.c):st.cats.add(t.dataset.c);drawChips();render();return}
+  if(t.dataset.id){const id=+t.dataset.id;st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):[...st.sel,id];render();return}
+  if(t.dataset.rm){st.sel=st.sel.filter(x=>x!==+t.dataset.rm);delete st.pin[t.dataset.rm];render();return}
+  if(t.dataset.mv){const [id,d]=t.dataset.mv.split(":");st.pin[id]=+d;render();return}
+  if(t.dataset.copyday){copyText(dayText(+t.dataset.copyday),`День ${+t.dataset.copyday+1} скопирован.`);return}
+  if(t.id==="find"){find();return}
+  if(t.id==="stop"){ctl?.abort();return}
+  if(t.id==="auto")auto();
+  if(t.id==="clear"){st.sel=[];st.pin={};render()}
+  if(t.id==="copy")copyText(asText(),"Текст всей программы скопирован.");
+});
+$("#city").addEventListener("input",e=>{st.city=e.target.value;const k=locKey();
+  if(k){if(!$("#region").value.trim()||Object.values(LOC).some(l=>l.region===$("#region").value)){$("#region").value=st.region=LOC[k].region}if(!$("#country").value.trim()){$("#country").value=st.country=LOC[k].country}}
+  else if(Object.values(LOC).some(l=>l.region===$("#region").value)){$("#region").value=st.region=""}
+  render()});
+$("#region").addEventListener("input",e=>{st.region=e.target.value;render()});
+$("#country").addEventListener("input",e=>{st.country=e.target.value;render()});
+$("#ownForm").addEventListener("submit",e=>{e.preventDefault();
+  if(!st.city.trim()){$("#city").focus();return}
+  const name=$("#o-name").value.trim();if(!name)return;
+  const a={id:Date.now(),custom:true,place:norm(st.city),cat:$("#o-cat").value,name,d:"Добавлено менеджером вручную.",dur:Math.max(0.5,+$("#o-dur").value||1),price:+$("#o-price").value||0,group:+$("#o-group").value||0,max:Math.max(1,+$("#o-max").value||1),lang:["uk","en"]};
+  st.custom.push(a);st.sel.push(a.id);$("#o-name").value="";render()});
+// «Найти»: каталог показывается сразу, а Claude (capability sample) ищет реальные места для введённой локации
+const sampleP=window.claude?.use?window.claude.use("sample").catch(()=>null):Promise.resolve(null);
+let ctl=null;
+const ERR={not_granted:"Доступ к Claude не разрешён, показаны только варианты из каталога.",sampling_disabled:"Claude недоступен для этой учётной записи, показан только каталог.",rate_limited:"Слишком много запросов. Попробуйте ещё раз через минуту.",invalid_json:"Claude ответил в неожиданном формате. Нажмите «Найти» ещё раз.",session_expired:"Нужно заново войти в Claude."};
+async function find(){
+  render();document.getElementById("cards").scrollIntoView({behavior:"smooth",block:"start"});
+  const n=$("#findNote"),btn=$("#find"),stop=$("#stop");
+  if(!st.city.trim()){n.textContent="Укажите город, и я найду варианты.";$("#city").focus();return}
+  const b=brief(),where=[st.city.trim(),st.region.trim(),st.country.trim()].filter(Boolean).join(", ");
+  btn.disabled=true;n.textContent=`Ищу варианты для «${where}»…`;
+  const sample=await sampleP;
+  if(!sample){btn.disabled=false;n.textContent=`Показаны варианты из каталога (${placeActs().length}). Поиск через Claude работает, когда страница открыта в Claude.`;return}
+  const cats=[...(st.cats.size?st.cats:new Set(Object.keys(CATS)))].map(k=>`${k} (${CATS[k]})`).join(", ");
+  const known=placeActs().map(a=>a.name).join("; ")||"нет";
+  const prompt=`Ты помогаешь менеджеру корпоративных мероприятий собрать культурную программу, чтобы группа узнала историю и культуру места.
+Место: ${where}. Группа: ${b.people} чел. Дней: ${b.days}. Бюджет на человека на всю программу: ${b.budget} грн. Язык группы: ${b.lang==="any"?"любой":b.lang==="uk"?"украинский":"английский"}.
+Интересы (категории): ${cats}.
+Уже есть в подборке, не повторяй: ${known}.
+Предложи 8 реально существующих мест или регулярных форматов (музеи, экскурсии, выставки, лекции, театр, мастер-классы) именно в этом месте. Питание и рестораны не предлагай. Если место маленькое, можно включить ближайшие достопримечательности до 40 км и написать это в описании.
+Цены оцени примерно в гривнах (переведи из местной валюты, если нужно): price_per_person — билет на человека, price_per_group — гид или лектор на всю группу.
+Ответь только JSON-массивом объектов вида:
+{"name":"...","category":"museum|tour|exhibit|lecture|theatre|craft","description":"одно предложение по-русски","duration_hours":2,"price_per_person":150,"price_per_group":1500,"max_group_size":30,"languages":["uk","en"]}`;
+  ctl=new AbortController();stop.hidden=false;
+  try{
+    const res=await sample.json(prompt,{signal:ctl.signal,cache:{gcTime:3600000}});
+    if(!Array.isArray(res))throw{code:"invalid_json"};
+    const place=norm(st.city),base=Date.now()*100;
+    const items=res.slice(0,12).filter(r=>r&&r.name).map((r,i)=>({id:base+i,ai:true,place,cat:CATS[r.category]?r.category:"tour",name:String(r.name).slice(0,120),d:String(r.description||"").slice(0,300),
+      dur:Math.min(8,Math.max(0.5,Math.round((+r.duration_hours||1.5)*2)/2)),price:Math.max(0,Math.round(+r.price_per_person||0)),group:Math.max(0,Math.round(+r.price_per_group||0)),
+      max:Math.max(1,Math.round(+r.max_group_size||30)),lang:(Array.isArray(r.languages)?r.languages:["uk"]).map(String).filter(l=>l==="uk"||l==="en").concat([]).slice(0,2)}))
+      .map(a=>(a.lang.length?a:{...a,lang:["uk"]}));
+    st.ai=st.ai.filter(a=>a.place!==place||st.sel.includes(a.id)).concat(items);
+    render();n.textContent=`Claude подобрал для «${where}» вариантов: ${items.length}. Они отмечены синей пометкой, цены примерные — уточните перед бронированием.`;
+  }catch(e){if(e&&e.code==="cancelled")n.textContent="Поиск остановлен.";else n.textContent=ERR[e&&e.code]||"Поиск не удался. Попробуйте ещё раз.";}
+  finally{btn.disabled=false;stop.hidden=true;ctl=null}
+}
+["#start","#days","#people","#budget","#hours","#lang"].forEach(s=>$(s).addEventListener("input",render));
+if(!st.sel.length)auto();else render();
+</script>

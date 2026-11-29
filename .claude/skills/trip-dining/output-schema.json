@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TripDiningPlan",
+  "description": "План харчування у відрядженні для інтеграції в застосунок TripOrganizer",
+  "type": "object",
+  "required": ["trip", "participants", "days", "budget_summary"],
+  "properties": {
+    "trip": {
+      "type": "object",
+      "required": ["city", "country", "start_date", "end_date", "currency"],
+      "properties": {
+        "city": {"type": "string"},
+        "country": {"type": "string"},
+        "start_date": {"type": "string", "format": "date"},
+        "end_date": {"type": "string", "format": "date"},
+        "currency": {"type": "string", "description": "Місцева валюта, ISO 4217"},
+        "per_diem": {
+          "type": "object",
+          "properties": {
+            "amount": {"type": "number"},
+            "currency": {"type": "string"},
+            "exchange_rate_note": {"type": "string"}
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {"enum": ["hotel", "office", "event", "other"]},
+              "label": {"type": "string"},
+              "address": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["participant_id", "name"],
+        "properties": {
+          "participant_id": {"type": "string"},
+          "name": {"type": "string"},
+          "hard_restrictions": {"type": "array", "items": {"type": "string"}},
+          "preferences": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "meals"],
+        "properties": {
+          "date": {"type": "string", "format": "date"},
+          "meals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slot", "options"],
+              "properties": {
+                "slot": {"enum": ["breakfast", "lunch", "dinner", "business_dinner", "snack"]},
+                "time": {"type": "string", "description": "HH:MM"},
+                "participant_ids": {"type": "array", "items": {"type": "string"}},
+                "options": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["rank", "venue", "menu"],
+                    "properties": {
+                      "rank": {"type": "integer", "description": "1 = основний варіант"},
+                      "venue": {
+                        "type": "object",
+                        "required": ["name", "verified"],
+                        "properties": {
+                          "name": {"type": "string", "description": "Назва або тип закладу, якщо не перевірено"},
+                          "address": {"type": "string"},
+                          "cuisine": {"type": "string"},
+                          "price_tier": {"enum": ["$", "$$", "$$$"]},
+                          "walk_minutes": {"type": "integer"},
+                          "from_anchor": {"type": "string"},
+                          "rating": {"type": "number"},
+                          "source": {"type": "string", "description": "URL або назва джерела"},
+                          "reservation_required": {"type": "boolean"},
+                          "covers_restrictions": {"type": "array", "items": {"type": "string"}},
+                          "verified": {"type": "boolean"}
+                        }
+                      },
+                      "menu": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["participant_id", "items"],
+                          "properties": {
+                            "participant_id": {"type": "string"},
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "dish": {"type": "string"},
+                                  "allergens": {"type": "array", "items": {"type": "string"}},
+                                  "price_min": {"type": "number"},
+                                  "price_max": {"type": "number"}
+                                }
+                              }
+                            },
+                            "note": {"type": "string"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "budget_summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "participant_id": {"type": "string"},
+          "per_day_estimate": {"type": "number"},
+          "trip_total_estimate": {"type": "number"},
+          "per_diem_diff": {"type": "number", "description": "Добові мінус витрати; від'ємне = перевищення"},
+          "currency": {"type": "string"}
+        }
+      }
+    },
+    "tips": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}, "description": "Неперевірені дані, конфлікти обмежень, перевищення бюджету"}
+  }
+}

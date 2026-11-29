@@ -2,7 +2,7 @@ import { esc, num, money, badge, ui, STATUS } from '../util.js';
 import { missing } from './shared.js';
 
 export default {
-  id: 'tickets', title: 'Квитки', coll: 'tickets', item: 'квиток',
+  id: 'tickets', icon: 'M4 6h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 6v10', title: 'Квитки', coll: 'tickets', item: 'квиток',
   fields: [
     { k: 'kind', l: 'Транспорт', t: 'select', o: ['Потяг', 'Літак', 'Автобус', 'Пором'] },
     { k: 'number', l: 'Рейс / номер' },

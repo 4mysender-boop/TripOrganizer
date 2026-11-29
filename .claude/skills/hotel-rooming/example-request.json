@@ -1,0 +1,31 @@
+{
+  "trip": "Приклад (вигадані дані)",
+  "location": { "lat": 49.8000, "lon": 24.0000 },
+  "max_per_room": 2,
+  "min_rating": 7.5,
+  "need_parking": true,
+  "people": [
+    { "name": "Андрій", "gender": "ч", "roommate": "Віктор" },
+    { "name": "Богдан", "gender": "ч" },
+    { "name": "Віктор", "gender": "ч" },
+    { "name": "Галина", "gender": "ж" },
+    { "name": "Дарина", "gender": "ж", "single": true }
+  ],
+  "hotels": [
+    {
+      "name": "Готель А", "distance_km": 0.8, "rating": 8.4, "parking": true,
+      "rooms": [
+        { "type": "twin", "capacity": 2, "available": 3, "price": 1800 },
+        { "type": "single", "capacity": 1, "available": 1, "price": 1200 }
+      ]
+    },
+    {
+      "name": "Готель Б", "distance_km": 0.3, "rating": 9.1, "parking": true,
+      "rooms": [ { "type": "twin", "capacity": 2, "available": 1, "price": 2400 } ]
+    },
+    {
+      "name": "Готель В", "distance_km": 0.5, "rating": 6.2, "parking": true,
+      "rooms": [ { "type": "twin", "capacity": 2, "available": 10, "price": 900 } ]
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+ "_note": "Приклад каталогу з блоку «Культурно-масова програма» (автор Valentyn), перекладено українською. Ціни й тривалість вигадані. Харчування до блоку не входить.",
+ "categories": [
+  {
+   "id": "museum",
+   "name": "Музеї"
+  },
+  {
+   "id": "tour",
+   "name": "Екскурсії"
+  },
+  {
+   "id": "exhibit",
+   "name": "Виставки"
+  },
+  {
+   "id": "lecture",
+   "name": "Лекції"
+  },
+  {
+   "id": "theatre",
+   "name": "Театр і музика"
+  },
+  {
+   "id": "craft",
+   "name": "Майстер-класи"
+  }
+ ],
+ "locations": [
+  {
+   "id": "kyiv",
+   "country": "UA",
+   "country_name": "Україна",
+   "region": "Київська обл.",
+   "city": "Київ",
+   "aliases": [
+    "київ",
+    "киев",
+    "kyiv",
+    "kiev"
+   ]
+  },
+  {
+   "id": "lviv",
+   "country": "UA",
+   "country_name": "Україна",
+   "region": "Львівська обл.",
+   "city": "Львів",
+   "aliases": [
+    "львів",
+    "львов",
+    "lviv",
+    "lvov"
+   ]
+  },
+  {
+   "id": "odesa",
+   "country": "UA",
+   "country_name": "Україна",
+   "region": "Одеська обл.",
+   "city": "Одеса",
+   "aliases": [
+    "одеса",
+    "одесса",
+    "odesa",
+    "odessa"
+   ]
+  },
+  {
+   "id": "chernihiv",
+   "country": "UA",
+   "country_name": "Україна",
+   "region": "Чернігівська обл.",
+   "city": "Чернігів",
+   "aliases": [
+    "чернігів",
+    "чернигов",
+    "chernihiv"
+   ]
+  }
+ ],
+ "activities": [
+  {
+   "id": 1,
+   "location_id": "kyiv",
+   "category_id": "museum",
+   "name": "Національний музей історії України",
+   "description": "Оглядова експозиція від Трипільської культури до XX століття.",
+   "duration_hours": 2,
+   "price_per_person_uah": 150,
+   "price_per_group_uah": 1200,
+   "max_group_size": 30,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 2,
+   "location_id": "kyiv",
+   "category_id": "tour",
+   "name": "Софійський собор і Верхнє місто",
+   "description": "Мозаїки XI століття, Золоті ворота, Андріївський узвіз.",
+   "duration_hours": 3,
+   "price_per_person_uah": 200,
+   "price_per_group_uah": 2500,
+   "max_group_size": 35,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 3,
+   "location_id": "kyiv",
+   "category_id": "museum",
+   "name": "Києво-Печерська лавра: Ближні печери",
+   "description": "Монастирський комплекс, музей історичних коштовностей.",
+   "duration_hours": 3,
+   "price_per_person_uah": 250,
+   "price_per_group_uah": 1800,
+   "max_group_size": 25,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 4,
+   "location_id": "kyiv",
+   "category_id": "lecture",
+   "name": "Лекція «Київська Русь без міфів»",
+   "description": "Історик у форматі запитань і відповідей, 60 хвилин плюс обговорення.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 6000,
+   "max_group_size": 120,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 5,
+   "location_id": "kyiv",
+   "category_id": "exhibit",
+   "name": "PinchukArtCentre: поточна виставка",
+   "description": "Сучасне українське й світове мистецтво, кураторська екскурсія.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 1500,
+   "max_group_size": 25,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 6,
+   "location_id": "kyiv",
+   "category_id": "theatre",
+   "name": "Національна опера: вечірня вистава",
+   "description": "Балет або опера за афішею, місця в партері.",
+   "duration_hours": 3,
+   "price_per_person_uah": 900,
+   "price_per_group_uah": 0,
+   "max_group_size": 200,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 7,
+   "location_id": "kyiv",
+   "category_id": "craft",
+   "name": "Майстер-клас петриківського розпису",
+   "description": "Кожен забирає свій розпис на дошці.",
+   "duration_hours": 2,
+   "price_per_person_uah": 550,
+   "price_per_group_uah": 0,
+   "max_group_size": 30,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 9,
+   "location_id": "lviv",
+   "category_id": "tour",
+   "name": "Площа Ринок і Старе місто",
+   "description": "Ратуша, Латинський і Вірменський собори, дворики.",
+   "duration_hours": 2.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 2200,
+   "max_group_size": 35,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 10,
+   "location_id": "lviv",
+   "category_id": "museum",
+   "name": "Музей-заповідник «Личаківський цвинтар»",
+   "description": "Скульптура XIX століття й долі відомих львів'ян.",
+   "duration_hours": 2,
+   "price_per_person_uah": 100,
+   "price_per_group_uah": 1400,
+   "max_group_size": 30,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 11,
+   "location_id": "lviv",
+   "category_id": "theatre",
+   "name": "Львівська опера: вистава",
+   "description": "Будівля 1900 року, екскурсія театром перед початком.",
+   "duration_hours": 3,
+   "price_per_person_uah": 700,
+   "price_per_group_uah": 0,
+   "max_group_size": 150,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 12,
+   "location_id": "lviv",
+   "category_id": "craft",
+   "name": "Майстерня шоколаду й кави",
+   "description": "Робимо цукерки, дегустація, історія львівських кав'ярень.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 450,
+   "price_per_group_uah": 0,
+   "max_group_size": 40,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 13,
+   "location_id": "lviv",
+   "category_id": "lecture",
+   "name": "Лекція «Багатонаціональний Львів»",
+   "description": "Поляки, євреї, вірмени й українці в історії міста.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 5000,
+   "max_group_size": 100,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 14,
+   "location_id": "lviv",
+   "category_id": "exhibit",
+   "name": "Національна галерея: палац Потоцьких",
+   "description": "Європейський живопис в інтер'єрах XIX століття.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 120,
+   "price_per_group_uah": 900,
+   "max_group_size": 25,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 15,
+   "location_id": "lviv",
+   "category_id": "tour",
+   "name": "Шевченківський гай (скансен)",
+   "description": "Дерев'яні церкви й хати різних регіонів Карпат.",
+   "duration_hours": 2.5,
+   "price_per_person_uah": 100,
+   "price_per_group_uah": 1600,
+   "max_group_size": 40,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 16,
+   "location_id": "odesa",
+   "category_id": "tour",
+   "name": "Потьомкінські сходи й Приморський бульвар",
+   "description": "Архітектура XIX століття, порт, Воронцовський палац.",
+   "duration_hours": 2.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 2000,
+   "max_group_size": 40,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 17,
+   "location_id": "odesa",
+   "category_id": "theatre",
+   "name": "Одеський оперний театр",
+   "description": "Вистава або коротка екскурсія залою.",
+   "duration_hours": 3,
+   "price_per_person_uah": 800,
+   "price_per_group_uah": 0,
+   "max_group_size": 150,
+   "languages": [
+    "uk",
+    "en"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 18,
+   "location_id": "odesa",
+   "category_id": "museum",
+   "name": "Музей західного і східного мистецтва",
+   "description": "Колекція в особняку Абази.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 120,
+   "price_per_group_uah": 900,
+   "max_group_size": 25,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 20,
+   "location_id": "odesa",
+   "category_id": "lecture",
+   "name": "Лекція «Одеса: місто-порт і його люди»",
+   "description": "Як торгівля сформувала характер міста.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 4500,
+   "max_group_size": 100,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 21,
+   "location_id": "chernihiv",
+   "category_id": "tour",
+   "name": "Вал і Спасо-Преображенський собор",
+   "description": "Один із найдавніших храмів Східної Європи, XI століття.",
+   "duration_hours": 2.5,
+   "price_per_person_uah": 50,
+   "price_per_group_uah": 1500,
+   "max_group_size": 40,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 22,
+   "location_id": "chernihiv",
+   "category_id": "museum",
+   "name": "Історичний музей ім. Тарновського",
+   "description": "Козацькі старожитності, ікони, зброя.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 80,
+   "price_per_group_uah": 700,
+   "max_group_size": 30,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 23,
+   "location_id": "chernihiv",
+   "category_id": "craft",
+   "name": "Майстер-клас гончарства",
+   "description": "Робота на крузі, випал і доставка виробів пізніше.",
+   "duration_hours": 2,
+   "price_per_person_uah": 400,
+   "price_per_group_uah": 0,
+   "max_group_size": 20,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  },
+  {
+   "id": 24,
+   "location_id": "chernihiv",
+   "category_id": "lecture",
+   "name": "Лекція «Чернігів: княжа столиця»",
+   "description": "Археологія й легенди давнього Чернігова.",
+   "duration_hours": 1.5,
+   "price_per_person_uah": 0,
+   "price_per_group_uah": 3500,
+   "max_group_size": 80,
+   "languages": [
+    "uk"
+   ],
+   "source": "catalog"
+  }
+ ]
+}
