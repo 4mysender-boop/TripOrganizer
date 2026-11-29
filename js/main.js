@@ -8,8 +8,9 @@ import { timeline } from './sections/overview.js';
 
 const api = { state, save, remove, saveMeta, d: () => derive(state), refresh: () => render() };
 const TRIP_FIELDS = [
-  { k: 'name', l: 'Назва', req: 1 }, { k: 'dest', l: 'Маршрут' },
-  { k: 'start', l: 'Початок', t: 'date' }, { k: 'end', l: 'Кінець', t: 'date' },
+  { k: 'name', l: 'Назва', req: 1 }, { k: 'dest', l: 'Маршрут (для довідки)' },
+  { k: 'city', l: 'Основне місто — для програми, готелів і харчування' }, { k: 'region', l: 'Область / регіон' },
+  { k: 'country', l: 'Країна' }, { k: 'start', l: 'Початок', t: 'date' }, { k: 'end', l: 'Кінець', t: 'date' },
   { k: 'note', l: 'Нотатка для всіх', t: 'area' }
 ];
 const byColl = c => SECTIONS.find(s => s.coll === c);
@@ -37,7 +38,7 @@ function render() {
   if (holding) { pending = true; return; }
   const d = derive(state), t = state.trip;
   $('#tname').textContent = t.name || 'Нова поїздка';
-  $('#tdest').textContent = [t.dest, t.start && short(t.start) + (t.end ? ' – ' + short(t.end) : ''), state.people.length + ' учасн.'].filter(Boolean).join(' · ');
+  $('#tdest').textContent = [t.dest || t.city, t.start && short(t.start) + (t.end ? ' – ' + short(t.end) : ''), state.people.length + ' учасн.'].filter(Boolean).join(' · ');
   $('#status').textContent = statusText();
   $('#status').dataset.mode = info.mode;
   $('#editTrip').hidden = !info.canWrite;
@@ -60,12 +61,13 @@ function render() {
 
 function edit(coll, id) {
   const sec = byColl(coll); if (!sec || !sec.fields?.length) return;
-  const item = state[coll].find(x => x.id === id) || {};
-  const isNew = !item.id;
+  const found = state[coll].find(x => x.id === id), isNew = !found;
+  // новий запис одразу отримує місто й дати поїздки (розділ задає їх у defaults)
+  const item = found || { ...(sec.defaults?.(state) || {}) };
   openForm({
     title: (isNew ? 'Новий запис: ' : 'Змінити: ') + sec.item, fields: sec.fields, item, isNew,
     onSave: async v => {
-      const rec = { ...item, ...v, id: item.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
+      const rec = { ...item, ...v, id: found?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
       if (await save(coll, rec)) await sec.onSaved?.(rec, api);
     },
     onDelete: isNew ? null : async () => { await sec.onDelete?.(id, api); await remove(coll, id); }
@@ -80,7 +82,12 @@ main.addEventListener('click', e => {
 });
 SECTIONS.forEach(s => s.bind?.(main, api));
 
-$('#editTrip').onclick = () => openForm({ title: 'Поїздка', fields: TRIP_FIELDS, item: state.trip, isNew: false, onSave: v => saveTrip({ ...state.trip, ...v }) });
+$('#editTrip').onclick = () => openForm({ title: 'Поїздка', fields: TRIP_FIELDS, item: state.trip, isNew: false, onSave: v => {
+  const t = state.trip || {};
+  // змінили місто, а область лишили — стара область уже не підходить, її підставить каталог
+  if ((v.city || '') !== (t.city || '') && (v.region || '') === (t.region || '')) v.region = '';
+  return saveTrip({ ...t, ...v });
+} });
 
 $('#copyPlan').onclick = async () => {
   const d = derive(state), t = state.trip, L = [`${t.name || 'Поїздка'}${t.dest ? ' — ' + t.dest : ''}`];

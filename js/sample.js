@@ -1,7 +1,7 @@
 // Приклад даних. Використовується лише в локальному режимі (без claude.ai) і для першого наповнення бази.
 const all = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'], six = all.slice(0, 6);
 export const SAMPLE = {
-  trip: { name: 'Команда в Карпатах', dest: 'Київ → Львів → Яремче', start: '2026-12-12', end: '2026-12-15', note: 'Збір на вокзалі о 06:30 біля головного входу' },
+  trip: { name: 'Команда в Карпатах', dest: 'Київ → Львів → Яремче', city: 'Львів', region: 'Львівська обл.', country: 'Україна', start: '2026-12-12', end: '2026-12-15', note: 'Збір на вокзалі о 06:30 біля головного входу' },
   people: [
     { id: 'p1', name: 'Олена Коваль', role: 'Організаторка', phone: '+380 67 000 11 22', diet: '', car: 'c1', gender: 'Жінка', single: 'Ні', roommate: 'p3' },
     { id: 'p2', name: 'Андрій Мельник', role: 'Водій', phone: '+380 50 000 33 44', diet: '', car: 'c1', gender: 'Чоловік', single: 'Ні', roommate: '' },
@@ -39,7 +39,7 @@ export const SAMPLE = {
     { id: 'r7', hotel: 'h4', type: 'Котедж, спальня twin', capacity: '2', price: '2300', occupants: ['p1', 'p3'] },
     { id: 'r8', hotel: 'h4', type: 'Котедж, спальня twin', capacity: '2', price: '2300', occupants: ['p5'] }
   ],
-  hsearch: { city: 'Львів', perRoom: '2', group: '7', minRating: '7.5', maxPrice: '', maxDist: '', parking: 'Так', mode: 'balance', sort: 'score' },
+  hsearch: { perRoom: '2', minRating: '7.5', maxPrice: '', maxDist: '', parking: 'Так', mode: 'balance', sort: 'score' },
   food: [
     { id: 'f1', meal: 'Обід', place: "Кав'ярня біля Ринку", date: '2026-12-12', time: '13:30', cost: '450', status: 'Заплановано', guests: six, note: '' },
     { id: 'f2', meal: 'Вечеря', place: 'Ресторан галицької кухні', tier: '$$', walk: '7', verified: 'Ні', reservation: 'Так', covers: 'вегетаріанські страви, без горіхів на запит', alt: 'Кав\'ярня-бістро з широким меню', date: '2026-12-12', time: '19:30', cost: '700', status: 'Забронювали столик', guests: all, note: 'Стіл на 7, попередили про горіхи' },
@@ -47,7 +47,7 @@ export const SAMPLE = {
     { id: 'f4', meal: 'Вечеря', place: 'Котедж — готуємо самі', date: '2026-12-13', time: '20:00', cost: '350', status: 'Самі готуємо', guests: six, note: 'Закупка в Яремчі, відповідальна Марта' },
     { id: 'f5', meal: 'Обід', place: 'Колиба біля Маковиці', date: '2026-12-14', time: '13:00', cost: '550', status: 'Заплановано', guests: six, note: '' }
   ],
-  dining: { perDiem: '1200', currency: 'UAH', hotelAddress: 'Львів, центр, біля площі Ринок', officeAddress: '', breakfastIncluded: 'Так', tips: ['У Львові обідня пора 13:00–15:00, бізнес-ланчі до 16:00.', 'Чайові — близько 10%, картки приймають майже скрізь.'], warnings: [] },
-  culture: { country: 'Україна', region: 'Львівська обл.', city: 'Львів', start: '2026-12-12', days: '2', people: '7', budget: '1500', hours: '4', lang: 'any', cats: ['museum', 'tour', 'lecture'], sel: ['cat-9', 'cat-14', 'cat-13'], pin: {} },
+  dining: { perDiem: '1200', currency: 'UAH', hotelAddress: '', officeAddress: '', breakfastIncluded: 'Так', tips: ['У Львові обідня пора 13:00–15:00, бізнес-ланчі до 16:00.', 'Чайові — близько 10%, картки приймають майже скрізь.'], warnings: [] },
+  culture: { start: '2026-12-12', days: '2', own: { dates: true }, budget: '1500', hours: '4', lang: 'any', cats: ['museum', 'tour', 'lecture'], sel: ['cat-9', 'cat-14', 'cat-13'], pin: {} },
   culture_acts: []
 };

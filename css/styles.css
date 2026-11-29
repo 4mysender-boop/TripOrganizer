@@ -161,6 +161,7 @@ th{font-size:12px;color:var(--mut);font-weight:600;background:var(--sur2)}td.n,t
 .fgrid .wide,.fgrid fieldset{grid-column:1/-1}
 fieldset{border:1px solid var(--line);border-radius:10px;margin:0;padding:10px 12px}legend{font-size:13px;font-weight:600;color:var(--mut);padding:0 4px}
 fieldset .ck{margin:4px 14px 4px 0}
+.linknote{margin:0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.linknote .link{font-size:13px}
 .note{font-size:13px;color:var(--mut);margin-top:28px}
 
 @media(max-width:1100px){.hgrid,.kgrid,.ogrid{grid-template-columns:minmax(0,1fr)}.filters,#kplan{position:static;max-height:none}.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:end}.filters h3{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hcard{grid-template-columns:120px minmax(0,1fr) 170px}}

@@ -3,6 +3,7 @@
 // обмін даними зі скілом: «Дані для скіла» → Claude Code + trip-dining → «Імпорт плану».
 import { esc, num, money, badge, short, fdate, uid, ui } from '../util.js';
 import { openForm } from '../form.js';
+import { tripInfo } from '../trip.js';
 
 const ALLERGENS = ['Горіхи', 'Арахіс', 'Глютен', 'Лактоза', 'Яйця', 'Риба', 'Морепродукти', 'Соя', 'Кунжут', 'Селера', 'Гірчиця'];
 const DIETS = ['Їм усе', 'Вегетаріанське', 'Веганське', 'Пескетаріанське', 'Халяль', 'Кошер', 'Без свинини', 'Кето'];
@@ -23,9 +24,17 @@ const PREF_FIELDS = [
   { k: 'tier', l: 'Рівень закладів', t: 'select', o: ['', '$', '$$', '$$$'] },
   { k: 'maxWalk', l: 'Готовий іти пішки, хв', t: 'number' }
 ];
+/** Адреса житла: вписана вручну, інакше — з першого обраного готелю, інакше — центр міста поїздки. */
+export function anchor(s) {
+  const dn = s.dining || {}, t = tripInfo(s);
+  if ((dn.hotelAddress || '').trim()) return { text: dn.hotelAddress, from: 'вказано вручну' };
+  const h = s.hotels.filter(x => x.status && x.status !== 'Варіант').sort((a, b) => (a.checkin || '9').localeCompare(b.checkin || '9'))[0];
+  if (h) return { text: [h.address, h.city].filter(Boolean).join(', ') || h.name, from: 'з обраного готелю «' + h.name + '»' };
+  return { text: t.city ? 'центр міста ' + t.city : '', from: 'з налаштувань поїздки' };
+}
 const SET_FIELDS = [
   { k: 'perDiem', l: 'Добові на харчування, на особу на день', t: 'number' }, { k: 'currency', l: 'Валюта добових' },
-  { k: 'hotelAddress', l: 'Адреса житла (опорна точка)' }, { k: 'officeAddress', l: 'Адреса офісу / місця подій' },
+  { k: 'hotelAddress', l: 'Адреса житла (порожньо — береться з обраного готелю)' }, { k: 'officeAddress', l: 'Адреса офісу / місця подій' },
   { k: 'breakfastIncluded', l: 'Сніданок у готелі включено', t: 'select', o: ['Ні', 'Так'] }
 ];
 
@@ -35,18 +44,15 @@ let view = 'plan', note = '', busy = false;
 export const hard = p => [...(p.allergies || []).map(a => `алергія: ${a.toLowerCase()}${p.severity === 'Не можна навіть слідів' ? ' (навіть сліди)' : ''}`), p.dietType && p.dietType !== 'Їм усе' ? p.dietType.toLowerCase() : '', p.diet].filter(Boolean);
 const soft = p => [...(p.cuisines || []).map(c => c.toLowerCase() + ' кухня'), p.spice, p.breakfast && 'сніданок: ' + p.breakfast.toLowerCase(), p.lunchFormat && 'обід: ' + p.lunchFormat.toLowerCase(), p.dislikes && 'не любить: ' + p.dislikes, p.tier].filter(Boolean);
 
-function tripDays(s) {
-  const t = s.trip || {}; if (!t.start || !t.end) return Math.max(1, new Set(s.food.map(m => m.date).filter(Boolean)).size);
-  return Math.max(1, Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1);
-}
+function tripDays(s) { return tripInfo(s).days || Math.max(1, new Set(s.food.map(m => m.date).filter(Boolean)).size); }
 
 /** Дані для скіла trip-dining: поїздка, опорні точки, анкети у форматі preferences-form.md. */
 function skillInput(s) {
-  const t = s.trip || {}, dn = s.dining || {};
+  const t = s.trip || {}, dn = s.dining || {}, ti = tripInfo(s), home = anchor(s);
   return {
     request: 'Склади план харчування за скілом trip-dining і поверни лише JSON за output-schema.json. participant_id залиш такими, як тут.',
-    trip: { name: t.name, route: t.dest, start_date: t.start, end_date: t.end, per_diem: { amount: num(dn.perDiem), currency: dn.currency || 'UAH' }, breakfast_included: dn.breakfastIncluded === 'Так',
-      anchors: [dn.hotelAddress && { type: 'hotel', label: 'Житло', address: dn.hotelAddress }, dn.officeAddress && { type: 'office', label: 'Офіс / події', address: dn.officeAddress }].filter(Boolean),
+    trip: { name: t.name, city: ti.city, country: ti.country, route: t.dest, start_date: t.start, end_date: t.end, per_diem: { amount: num(dn.perDiem), currency: dn.currency || 'UAH' }, breakfast_included: dn.breakfastIncluded === 'Так',
+      anchors: [home.text && { type: 'hotel', label: 'Житло', address: home.text }, dn.officeAddress && { type: 'office', label: 'Офіс / події', address: dn.officeAddress }].filter(Boolean),
       hotels: s.hotels.filter(h => h.status && h.status !== 'Варіант').map(h => ({ name: h.name, city: h.city, address: h.address, checkin: h.checkin, checkout: h.checkout })) },
     participants: s.people.map(p => ({
       participant_id: p.id, name: p.name,
@@ -102,7 +108,7 @@ function prefsView(s) {
 
 function budgetView(s, d) {
   const dn = s.dining || {}, pd = num(dn.perDiem), cur = dn.currency || 'UAH', days = tripDays(s), c = d.costs();
-  return `<div class="actions" style="margin-bottom:12px"><p class="muted" style="margin:0">Добові: <b>${pd ? money(pd) : 'не вказано'}</b> на особу на день${cur !== 'UAH' ? ` (${esc(cur)})` : ''} · днів: ${days}${dn.breakfastIncluded === 'Так' ? ' · сніданок у готелі включено' : ''}</p><span class="sp"></span><button class="ghost sm" data-fset data-write>Налаштування</button></div>` +
+  return `<div class="actions" style="margin-bottom:12px"><p class="muted" style="margin:0">Добові: <b>${pd ? money(pd) : 'не вказано'}</b> на особу на день${cur !== 'UAH' ? ` (${esc(cur)})` : ''} · днів: ${days}${dn.breakfastIncluded === 'Так' ? ' · сніданок у готелі включено' : ''}<br>Житло: ${esc(anchor(s).text || 'не вказано')} <span class="muted">(${esc(anchor(s).from)})</span></p><span class="sp"></span><button class="ghost sm" data-fset data-write>Налаштування</button></div>` +
     `<div class="scroll"><table class="stack"><thead><tr><th>Учасник</th><th class="n">На харчування</th><th class="n">На день</th><th class="n">Добові</th><th class="n">Різниця</th></tr></thead><tbody>${s.people.map(p => {
       const tot = c[p.id].f, per = tot / days, diff = pd ? pd - per : null;
       return `<tr><td><b>${esc(p.name)}</b></td><td class="n">${money(tot)}</td><td class="n">${money(per)}</td><td class="n">${pd ? money(pd) : '—'}</td><td class="n${diff != null && diff < 0 ? ' warn' : ''}">${diff == null ? '—' : (diff < 0 ? 'перевищення ' : '') + money(Math.abs(diff))}</td></tr>`;
@@ -124,6 +130,7 @@ export default {
     { k: 'guests', l: 'Хто', t: 'people' }, { k: 'alt', l: 'Запасні варіанти' },
     { k: 'menu', l: 'Орієнтовне меню по учасниках', t: 'area' }, { k: 'note', l: 'Нотатка', t: 'area' }
   ],
+  defaults: s => ({ date: tripInfo(s).start, status: 'Заплановано', verified: 'Ні', reservation: 'Ні' }),
   render(s, d) {
     const tabs = [['plan', 'План по днях'], ['prefs', 'Анкети вподобань'], ['budget', 'Бюджет і добові']];
     return ui.head('Харчування', 'Де й що їсти: з урахуванням алергій, дієт і добових кожного.', 'food', '<button data-fexport>Дані для скіла</button><button data-fimport data-write>Імпорт плану</button><button data-fclaude data-write>' + (busy ? 'Складаю…' : 'Скласти з Claude') + '</button>') +

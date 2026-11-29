@@ -5,6 +5,9 @@
 import { esc, num, money, short, uid, safeLink, badge, ui } from '../util.js';
 import { openForm } from '../form.js';
 import * as H from '../hotels/logic.js';
+import { tripInfo, linked, markOwn, linkNote } from '../trip.js';
+
+const LINKS = { place: ['city'], group: ['group'] };
 
 let view = 'search', stay = '', draft = {}, note = '', pendingMixed = null;
 
@@ -21,7 +24,8 @@ const FIELDS = [
 ];
 
 function crit(s) {
-  const c = { city: '', perRoom: 2, group: s.people.length || 1, minRating: 7.5, maxPrice: '', maxDist: '', parking: 'Ні', mode: 'balance', sort: 'score', ...s.hsearch, ...draft };
+  const t = tripInfo(s), { values, own } = linked(s.hsearch, LINKS, { city: t.city, group: t.people || 1 });
+  const c = { perRoom: 2, minRating: 7.5, maxPrice: '', maxDist: '', parking: 'Ні', mode: 'balance', sort: 'score', ...s.hsearch, ...values, ...draft, own };
   return { ...c, perRoom: Math.min(6, Math.max(1, Math.round(num(c.perRoom)) || 1)), group: Math.max(1, Math.round(num(c.group)) || 1), minRating: num(c.minRating), maxPrice: num(c.maxPrice), maxDist: num(c.maxDist) };
 }
 const hue = id => { let h = 0; for (const ch of String(id)) h += ch.charCodeAt(0); return Math.round((h * 137.5 + 200) % 360); }; // «золотий кут» — сусідні готелі різних кольорів
@@ -39,6 +43,7 @@ function filters(s, c) {
     ${inp('maxDist', 'Відстань до, км', c.maxDist, 'min="0" step="0.1"')}
     <label class="ck"><input type="checkbox" data-hs="parking" id="hs-parking"${H.yes(c.parking) ? ' checked' : ''}> Потрібен паркінг</label>
     <p class="muted" style="margin:4px 0 0;font-size:13px">Потрібно номерів: <b>${H.roomsNeeded(c.group, c.perRoom)}</b></p>
+    ${linkNote(c.own, [['place', 'місце', c.city || 'усі'], ['group', 'людей у групі', c.group]], 'data-hreset')}
   </aside>`;
 }
 
@@ -102,6 +107,7 @@ function rooming(s, d, c) {
 export default {
   id: 'hotels', title: 'Готелі', coll: 'hotels', item: 'готель', fields: FIELDS,
   icon: 'M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3M7 11.5a1.5 1.5 0 1 0 0-.01',
+  defaults: s => { const t = tripInfo(s); return { city: t.city, checkin: t.start, checkout: t.end, status: 'Варіант', parking: 'Невідомо' }; },
   render(s, d) {
     const c = crit(s);
     const tabs = [['search', 'Пошук і порівняння'], ['mine', `Мої готелі · ${d.stays.length}`], ['rooming', 'Розселення']];
@@ -115,7 +121,7 @@ export default {
   async onDelete(id, api) { for (const r of api.state.rooms) if (r.hotel === id) await api.remove('rooms', r.id); },
   bind(main, api) {
     const s = api.state, redraw = () => api.refresh();
-    const saveCrit = () => { const v = { ...s.hsearch, ...draft }; draft = {}; return api.saveMeta('hsearch', v); };
+    const saveCrit = () => { const v = markOwn(s.hsearch, draft, LINKS, crit(s)); draft = {}; return api.saveMeta('hsearch', v); };
     main.addEventListener('input', e => { const k = e.target.dataset?.hs; if (!k) return; draft[k] = e.target.type === 'checkbox' ? (e.target.checked ? 'Так' : 'Ні') : e.target.value; if (e.target.type === 'checkbox') saveCrit(); else redraw(); });
     main.addEventListener('change', e => {
       if (e.target.dataset?.hs) saveCrit();
@@ -141,6 +147,7 @@ export default {
       const ds = t.dataset;
       if (ds.hview) { view = ds.hview; note = ''; pendingMixed = null; return redraw(); }
       if (ds.hstay) { stay = ds.hstay; view = 'rooming'; note = ''; pendingMixed = null; return redraw(); }
+      if (ds.hreset) { const own = { ...(s.hsearch.own || {}) }; delete own[ds.hreset]; draft = {}; return api.saveMeta('hsearch', { ...s.hsearch, own }); }
       if (ds.hmode) { draft.mode = ds.hmode; return saveCrit(); }
       if (ds.hpick != null) {
         const h = s.hotels.find(x => x.id === ds.hpick); if (!h) return;

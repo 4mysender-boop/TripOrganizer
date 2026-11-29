@@ -4,6 +4,7 @@
 import { esc, money, fdate, uid, ui } from '../util.js';
 import { openForm } from '../form.js';
 import * as K from '../culture/logic.js';
+import { markOwn, linkNote } from '../trip.js';
 
 let draft = {}, note = '', ctl = null;
 const hrs = h => (h % 1 ? h.toFixed(1).replace('.', ',') : h) + ' год';
@@ -21,6 +22,7 @@ function form(b) {
   </div>
   <div class="kcats" role="group" aria-label="Інтереси">${Object.entries(K.CATS).map(([k, v]) => `<button class="kchip" data-kcat="${k}" aria-pressed="${b.cats.includes(k)}" data-write>${v}</button>`).join('')}</div>
   <div class="actions"><button class="primary" data-kfind data-write>Знайти</button>${ctl ? '<button class="ghost" data-kstop>Зупинити</button>' : ''}<button data-kauto data-write>Зібрати автоматично</button><button class="ghost" data-kown data-write>+ Свій варіант</button><span class="sp"></span><button class="ghost" data-kclear data-write>Очистити програму</button></div>
+  ${linkNote(b.own, [['place', 'місто', b.city || '—'], ['dates', 'дати', `${b.start || '—'}, ${b.days} дн.`], ['people', 'кількість людей', b.people]], 'data-kreset')}
   ${note ? `<p class="muted" id="knote" style="margin:0">${esc(note)}</p>` : ''}
   ${['country', 'region', 'city'].map(f => `<datalist id="kdl-${f}">${uniq(f).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`).join('')}</section>`;
 }
@@ -89,7 +91,8 @@ export default {
     const s = api.state;
     K.loadCatalog().then(() => api.refresh());
     const b = () => K.brief(s, draft);
-    const put = async patch => { const v = { ...s.culture, ...draft, ...patch }; draft = {}; await api.saveMeta('culture', v); };
+    // Змінене в розділі поле «відв'язується» від поїздки (own), решта й далі йде за налаштуваннями поїздки.
+    const put = async patch => { const v = { ...markOwn(s.culture, draft, K.LINKS, b()), ...patch }; draft = {}; await api.saveMeta('culture', v); };
     const partial = () => { const c = document.getElementById('kcards'), p = document.getElementById('kplan'); if (c) c.innerHTML = cards(s, b()); if (p) p.innerHTML = plan(s, b()); };
     main.addEventListener('input', e => {
       const k = e.target.dataset?.kb; if (!k) return;
@@ -109,6 +112,7 @@ export default {
     main.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const ds = t.dataset, cur = b();
+      if (ds.kreset) { const own = { ...(s.culture.own || {}) }; delete own[ds.kreset]; draft = {}; return api.saveMeta('culture', { ...s.culture, own }); }
       if (ds.kcat) { const cats = cur.cats.includes(ds.kcat) ? cur.cats.filter(c => c !== ds.kcat) : [...cur.cats, ds.kcat]; return put({ cats }); }
       if (ds.ksel) { const on = cur.sel.includes(ds.ksel); const pin = { ...cur.pin }; if (on) delete pin[ds.ksel]; return put({ sel: on ? cur.sel.filter(x => x !== ds.ksel) : [...cur.sel, ds.ksel], pin }); }
       if (ds.krm) { const pin = { ...cur.pin }; delete pin[ds.krm]; return put({ sel: cur.sel.filter(x => x !== ds.krm), pin }); }

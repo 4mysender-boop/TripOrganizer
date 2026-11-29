@@ -13,7 +13,7 @@ export const onChange = fn => subs.add(fn);
 const emit = () => subs.forEach(fn => fn());
 
 let db = null;
-const LS = 'triporganizer-local-v2';
+const LS = 'triporganizer-local-v3';
 
 function loadLocal() {
   let data = null;

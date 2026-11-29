@@ -24,7 +24,7 @@ export default {
   count: () => '',
   render(s, d) {
     const n = s.people.length, c = d.costs(), tot = Object.values(c).reduce((a, x) => a + x.sum, 0);
-    const t = s.trip, days = t.start && t.end ? Math.max(1, Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1) : 0;
+    const t = s.trip, days = Math.max(0, ...[t.start && t.end ? Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1 : 0]);
     const kpi = (l, v, sub = '') => `<div class="kpi card"><span class="muted">${l}</span><b>${v}</b>${sub ? `<small class="muted">${sub}</small>` : ''}</div>`;
     const meter = (l, k, go) => { const v = s.people.filter(p => d.has[k](p.id)).length, pc = n ? Math.round(v / n * 100) : 0; return `<a class="meter" href="#${go}"><span>${l}</span><span class="bar"><i class="${pc < 100 ? 'low' : ''}" style="width:${pc}%"></i></span><b>${v} з ${n}</b></a>`; };
     const sum = k => Object.values(c).reduce((a, x) => a + x[k], 0);

@@ -1,5 +1,6 @@
 import { esc, num, money, badge, ui, STATUS } from '../util.js';
 import { missing } from './shared.js';
+import { tripInfo } from '../trip.js';
 
 export default {
   id: 'tickets', icon: 'M4 6h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 6v10', title: 'Квитки', coll: 'tickets', item: 'квиток',
@@ -13,6 +14,7 @@ export default {
     { k: 'pax', l: 'Пасажири', t: 'people' },
     { k: 'note', l: 'Нотатка', t: 'area' }
   ],
+  defaults: s => { const t = tripInfo(s); return { to: t.city, date: t.start }; },
   render(s, d) {
     return ui.head('Квитки', 'Потяги, літаки й автобуси: хто їде, коли й чи вже оплачено.', 'tickets') +
       missing(s, d, 't', 'Ще без жодного квитка', 'Квитки є в усіх') +

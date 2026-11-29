@@ -2,6 +2,7 @@
 // Правила 1–7 зі специфікації перенесено без змін: perHead, problems, schedule, auto.
 // Харчування до блоку не входить.
 import { num } from '../util.js';
+import { tripInfo, linked } from '../trip.js';
 
 export const CATS = { museum: 'Музеї', tour: 'Екскурсії', exhibit: 'Виставки', lecture: 'Лекції', theatre: 'Театр і музика', craft: 'Майстер-класи' };
 export const LANGS = { uk: 'укр', en: 'англ' };
@@ -22,10 +23,15 @@ export function loadCatalog() {
 export const locOf = city => { const c = norm(city); return c ? catalog.locs.find(l => l.aliases.includes(c)) || null : null; };
 
 /** Заявка блоку. Дати й кількість людей за замовчуванням беруться з поїздки (вона ж — спільна заявка, event_id). */
+/** Поля заявки, що за замовчуванням беруться з поїздки, згруповані так, як їх можна «відв'язати». */
+export const LINKS = { place: ['country', 'region', 'city'], dates: ['start', 'days'], people: ['people'] };
+export function fromTrip(s) {
+  const t = tripInfo(s), loc = locOf(t.city);
+  return { country: t.country || loc?.country_name || 'Україна', region: t.region || loc?.region || '', city: t.city, start: t.start, days: t.days || 3, people: t.people || 10 };
+}
 export function brief(s, draft = {}) {
-  const t = s.trip || {}, c = s.culture || {};
-  const days = t.start && t.end ? Math.max(1, Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1) : 3;
-  const b = { country: 'Україна', region: '', city: '', start: t.start || '', days, people: s.people.length || 10, budget: 1500, hours: 4, lang: 'any', cats: ['museum', 'tour', 'lecture'], sel: [], pin: {}, ...c, ...draft };
+  const c = s.culture || {}, { values, own } = linked(c, LINKS, fromTrip(s));
+  const b = { budget: 1500, hours: 4, lang: 'any', cats: ['museum', 'tour', 'lecture'], sel: [], pin: {}, ...c, ...values, ...draft, own };
   b.days = Math.min(14, Math.max(1, Math.round(num(b.days)) || 1));
   b.people = Math.max(1, Math.round(num(b.people)) || 1);
   b.budget = num(b.budget); b.hours = Math.max(1, num(b.hours) || 1);
