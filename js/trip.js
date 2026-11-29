@@ -15,7 +15,9 @@ export function tripInfo(s) {
  */
 export function linked(stored, links, fromTrip) {
   const own = stored?.own || {}, out = {};
-  for (const [g, keys] of Object.entries(links)) for (const k of keys) out[k] = own[g] ? (stored[k] ?? fromTrip[k]) : fromTrip[k];
+  const empty = v => v == null || v === '' || v === 0;
+  // поки в поїздці поле порожнє (наприклад, місто ще не вказане), показуємо збережене в розділі значення
+  for (const [g, keys] of Object.entries(links)) for (const k of keys) out[k] = own[g] ? (stored[k] ?? fromTrip[k]) : (empty(fromTrip[k]) ? (stored?.[k] ?? fromTrip[k]) : fromTrip[k]);
   return { values: out, own };
 }
 
