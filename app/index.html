@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Планувальник поїздки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head><body>
+<header class="band top"><div class="wrap">
+ <div><h1 id="tname">Поїздка</h1><p class="dest" id="tdest"></p>
+  <div class="btns"><button id="editTrip">Змінити поїздку</button><button id="copyPlan">Скопіювати план</button></div>
+  <p class="status" id="status" aria-live="polite">Завантажую дані…</p></div>
+ <div class="ready" id="ready"></div>
+</div></header>
+<nav class="tabs scroll" id="tabs" aria-label="Розділи"></nav>
+<main class="band"><div class="wrap" id="main"></div></main>
+<div class="modal" id="modal" hidden><form class="sheet" id="form" novalidate><h2 id="ftitle"></h2><div class="fgrid" id="fbody"></div>
+ <div class="actions"><button type="button" class="danger" id="fdel">Видалити</button><span class="sp"></span><button type="button" class="ghost" id="fcancel">Скасувати</button><button class="primary" type="submit">Зберегти</button></div></form></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
